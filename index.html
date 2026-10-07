@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VQ HRM Lite — Simple HR for Small Teams</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">VQ HRM Lite<small>Simple HR · works offline</small></div>
+    <nav>
+      <button class="navbtn active" data-page="dashboard">📊 <span class="lbltxt">Dashboard</span></button>
+      <button class="navbtn" data-page="employees">👥 <span class="lbltxt">Employees</span></button>
+      <button class="navbtn" data-page="attendance">🗓️ <span class="lbltxt">Attendance</span></button>
+      <button class="navbtn" data-page="leave">🌴 <span class="lbltxt">Leave</span><span class="badge" id="nav-leave-badge" style="display:none"></span></button>
+      <button class="navbtn" data-page="payroll">💰 <span class="lbltxt">Payroll</span></button>
+      <button class="navbtn" data-page="reports">📄 <span class="lbltxt">Reports</span></button>
+      <button class="navbtn" data-page="settings">⚙️ <span class="lbltxt">Settings</span></button>
+    </nav>
+  </aside>
+
+  <main>
+    <!-- DASHBOARD -->
+    <section class="page active" id="page-dashboard">
+      <h1>Dashboard</h1>
+      <p class="sub">Today's pulse at a glance. Everything is two clicks away.</p>
+      <div class="cards" id="dash-cards"></div>
+      <div class="row">
+        <div class="card" style="flex:1;min-width:280px">
+          <h3 style="margin-top:0">🌤️ Who's out today</h3>
+          <div id="dash-whosout"></div>
+        </div>
+        <div class="card" style="flex:1;min-width:280px">
+          <h3 style="margin-top:0">⏳ Pending approvals</h3>
+          <div id="dash-pending"></div>
+        </div>
+      </div>
+      <div class="toolbar" style="margin-top:16px">
+        <button class="btn primary" id="dash-mark-att">Mark today's attendance</button>
+        <button class="btn" id="dash-apply-leave">Apply for leave</button>
+      </div>
+    </section>
+
+    <!-- EMPLOYEES -->
+    <section class="page" id="page-employees">
+      <h1>Employees</h1>
+      <p class="sub">One profile per person — this is the system of record. Every other screen reads from here.</p>
+      <div class="toolbar">
+        <input id="emp-search" placeholder="Search name, role, department…" style="max-width:280px">
+        <select id="emp-filter-dept" style="max-width:180px"><option value="">All departments</option></select>
+        <select id="emp-filter-status" style="max-width:160px">
+          <option value="active">Active only</option><option value="">Everyone</option><option value="inactive">Inactive</option>
+        </select>
+        <span class="spacer"></span>
+        <button class="btn primary" id="btn-add-employee">+ Add employee</button>
+      </div>
+      <div class="card" style="padding:0"><table id="emp-table">
+        <thead><tr><th>Name</th><th>Role</th><th>Department</th><th>Phone</th><th>Salary</th><th>Status</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+
+    <!-- ATTENDANCE -->
+    <section class="page" id="page-attendance">
+      <h1>Attendance</h1>
+      <p class="sub">Mark each working day. Payroll and reports are calculated straight from these marks — no double entry.</p>
+      <div class="toolbar">
+        <input type="date" id="att-date" style="max-width:170px">
+        <button class="btn primary" id="btn-all-present">Mark all present</button>
+        <span class="spacer"></span>
+        <select id="att-month" style="max-width:170px"></select>
+        <select id="att-emp" style="max-width:200px"></select>
+      </div>
+      <h3>Daily marking <span class="hint" id="att-date-label"></span></h3>
+      <div class="card" style="padding:0;margin-bottom:20px"><table id="att-daily-table">
+        <thead><tr><th>Employee</th><th>Mark</th><th>Current</th></tr></thead><tbody></tbody>
+      </table></div>
+      <h3>Monthly grid <span class="hint">click a day to cycle: Present → Half → Absent → clear</span></h3>
+      <div class="attgrid"><table id="att-grid"><thead></thead><tbody></tbody></table></div>
+      <div class="legend">
+        <span><b style="color:#166534">P</b> Present</span><span><b style="color:#991b1b">A</b> Absent</span>
+        <span><b style="color:#92400e">H</b> Half day</span><span><b style="color:#1e40af">L</b> Paid leave</span>
+        <span><b style="color:#94a3b8">WO</b> Weekly off</span><span><b style="color:#5b21b6">HO</b> Holiday</span>
+      </div>
+    </section>
+
+    <!-- LEAVE -->
+    <section class="page" id="page-leave">
+      <h1>Leave</h1>
+      <p class="sub">Request → approve → attendance and balances update automatically.</p>
+      <div class="toolbar">
+        <button class="btn primary" id="btn-apply-leave">+ Apply for leave</button>
+        <button class="btn" id="btn-manage-types">Leave types &amp; quotas</button>
+        <span class="spacer"></span>
+        <select id="leave-emp-bal" style="max-width:220px"></select>
+      </div>
+      <h3>Balances</h3>
+      <div class="card" style="padding:0;margin-bottom:20px"><table id="leave-bal-table">
+        <thead><tr><th>Leave type</th><th>Annual quota</th><th>Used</th><th>Balance</th></tr></thead><tbody></tbody>
+      </table></div>
+      <h3>Approval inbox <span class="hint">requests waiting on you</span></h3>
+      <div class="card" style="padding:0;margin-bottom:20px"><table id="leave-req-table">
+        <thead><tr><th>Employee</th><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Status</th><th></th></tr></thead><tbody></tbody>
+      </table></div>
+      <h3>Who's out — <span id="cal-label"></span></h3>
+      <div class="toolbar">
+        <button class="btn small" id="cal-prev">‹ Prev</button>
+        <button class="btn small" id="cal-next">Next ›</button>
+      </div>
+      <div class="cal" id="leave-cal"></div>
+    </section>
+
+    <!-- PAYROLL -->
+    <section class="page" id="page-payroll">
+      <h1>Payroll</h1>
+      <p class="sub">Salary is derived from attendance: <b>net pay = monthly salary − (daily rate × leave-without-pay days)</b>.
+        Half days count as half LOP. Approved leave is fully paid. Unmarked past working days count as absent.</p>
+      <div class="toolbar">
+        <select id="pay-month" style="max-width:170px"></select>
+        <span class="spacer"></span>
+        <button class="btn" id="btn-salary-csv">Download salary register (CSV)</button>
+      </div>
+      <div class="card" style="padding:0"><table id="pay-table">
+        <thead><tr><th>Employee</th><th>Working days</th><th>Present</th><th>Half</th><th>Paid leave</th><th>Absent</th><th>LOP days</th><th>Net pay</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+
+    <!-- REPORTS -->
+    <section class="page" id="page-reports">
+      <h1>Reports</h1>
+      <p class="sub">One-click CSV exports — open in Excel or Google Sheets.</p>
+      <div class="cards">
+        <div class="card">
+          <h3 style="margin-top:0">🗓️ Attendance summary</h3>
+          <p class="hint">Present / absent / half-day totals per employee for a month.</p>
+          <div class="row"><select id="rep-att-month" style="max-width:160px"></select>
+          <button class="btn primary small" id="btn-rep-att">Download CSV</button></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">🌴 Leave balances</h3>
+          <p class="hint">Used vs quota per leave type, per employee, for a year.</p>
+          <div class="row"><select id="rep-leave-year" style="max-width:120px"></select>
+          <button class="btn primary small" id="btn-rep-leave">Download CSV</button></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">💰 Salary register</h3>
+          <p class="hint">Month-wise payable days, deductions and net pay for everyone.</p>
+          <div class="row"><select id="rep-sal-month" style="max-width:160px"></select>
+          <button class="btn primary small" id="btn-rep-sal">Download CSV</button></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">👥 Headcount</h3>
+          <p class="hint">Full employee list with role, department and salary.</p>
+          <div class="row"><button class="btn primary small" id="btn-rep-head">Download CSV</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="page" id="page-settings">
+      <h1>Settings</h1>
+      <p class="sub">Your data lives only in this browser (localStorage). Nothing is sent anywhere.</p>
+      <div class="card" style="max-width:560px;margin-bottom:16px">
+        <h3 style="margin-top:0">Company</h3>
+        <div class="field"><label>Company name</label>
+          <input id="set-company"><div class="hint">Shows on payslips and reports.</div></div>
+        <div class="field"><label>Currency symbol</label>
+          <input id="set-currency" maxlength="3"><div class="hint">e.g. ₹, $, €</div></div>
+        <div class="field"><label>Weekly off day</label>
+          <select id="set-weeklyoff">
+            <option value="0">Sunday</option><option value="6">Saturday</option><option value="5">Friday</option>
+          </select><div class="hint">Weekly offs never count against salary.</div></div>
+        <button class="btn primary" id="btn-save-settings">Save settings</button>
+      </div>
+      <div class="card" style="max-width:560px;margin-bottom:16px">
+        <h3 style="margin-top:0">Data</h3>
+        <div class="row">
+          <button class="btn" id="btn-export-json">Export backup (JSON)</button>
+          <button class="btn" id="btn-import-json">Import backup</button>
+          <input type="file" id="import-file" accept=".json" style="display:none">
+        </div>
+        <p class="hint">Keep a backup before clearing browser data. The file stays on your machine.</p>
+        <div class="row">
+          <button class="btn" id="btn-seed">Load demo data</button>
+          <button class="btn red" id="btn-reset">Erase all data</button>
+        </div>
+        <p class="hint">Demo data adds 5 sample employees with recent attendance and leave examples.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- EMPLOYEE MODAL -->
+<div class="modal-back" id="modal-emp-back"><div class="modal">
+  <button class="x" data-close="modal-emp-back">✕</button>
+  <h2 id="emp-modal-title">Add employee</h2>
+  <p class="hint">Fill what you know — you can complete the rest later from the profile.</p>
+  <input type="hidden" id="emp-id">
+  <div class="field"><label>Full name *</label><input id="emp-name">
+    <div class="hint">As it should appear on payslips.</div></div>
+  <div class="row">
+    <div class="field" style="flex:1"><label>Role / designation</label><input id="emp-role"></div>
+    <div class="field" style="flex:1"><label>Department</label><input id="emp-dept" list="dept-list"><datalist id="dept-list"></datalist></div>
+  </div>
+  <div class="row">
+    <div class="field" style="flex:1"><label>Email</label><input id="emp-email" type="email"></div>
+    <div class="field" style="flex:1"><label>Phone</label><input id="emp-phone"></div>
+  </div>
+  <div class="row">
+    <div class="field" style="flex:1"><label>Join date</label><input id="emp-join" type="date"></div>
+    <div class="field" style="flex:1"><label>Monthly salary</label><input id="emp-salary" type="number" min="0">
+      <div class="hint">Gross monthly pay — payroll is calculated from this.</div></div>
+  </div>
+  <div class="field"><label>Status</label>
+    <select id="emp-status"><option value="active">Active</option><option value="inactive">Inactive (exited)</option></select>
+    <div class="hint">Inactive employees stay in history but drop out of payroll.</div></div>
+  <div class="field"><label>Notes</label><textarea id="emp-notes" rows="2"></textarea></div>
+  <div class="row"><button class="btn primary" id="btn-save-employee">Save employee</button>
+    <button class="btn" data-close="modal-emp-back">Cancel</button></div>
+</div></div>
+
+<!-- PROFILE MODAL -->
+<div class="modal-back" id="modal-profile-back"><div class="modal">
+  <button class="x" data-close="modal-profile-back">✕</button>
+  <div id="profile-body"></div>
+</div></div>
+
+<!-- LEAVE MODAL -->
+<div class="modal-back" id="modal-leave-back"><div class="modal">
+  <button class="x" data-close="modal-leave-back">✕</button>
+  <h2>Apply for leave</h2>
+  <p class="hint">Balances are checked automatically — you can't request more than what's left.</p>
+  <div class="field"><label>Employee</label><select id="lv-emp"></select></div>
+  <div class="field"><label>Leave type</label><select id="lv-type"></select>
+    <div class="hint" id="lv-type-hint"></div></div>
+  <div class="row">
+    <div class="field" style="flex:1"><label>From</label><input type="date" id="lv-from"></div>
+    <div class="field" style="flex:1"><label>To</label><input type="date" id="lv-to"></div>
+  </div>
+  <div class="field"><label>Reason</label><textarea id="lv-reason" rows="2" placeholder="e.g. Family function in Jaipur"></textarea>
+    <div class="hint" id="lv-days-hint"></div></div>
+  <div class="row"><button class="btn primary" id="btn-save-leave">Submit request</button>
+    <button class="btn" data-close="modal-leave-back">Cancel</button></div>
+</div></div>
+
+<!-- LEAVE TYPES MODAL -->
+<div class="modal-back" id="modal-types-back"><div class="modal">
+  <button class="x" data-close="modal-types-back">✕</button>
+  <h2>Leave types &amp; quotas</h2>
+  <p class="hint">Annual quota resets every January. Changes apply to future balance math only.</p>
+  <div id="types-list"></div>
+  <h3>Add new type</h3>
+  <div class="row">
+    <div class="field" style="flex:2"><label>Name</label><input id="lt-name" placeholder="e.g. Maternity Leave"></div>
+    <div class="field" style="flex:1"><label>Code</label><input id="lt-code" maxlength="4" placeholder="ML"></div>
+    <div class="field" style="flex:1"><label>Annual quota</label><input id="lt-annual" type="number" min="0" value="12"></div>
+  </div>
+  <button class="btn primary" id="btn-add-type">Add leave type</button>
+</div></div>
+
+<!-- PAYSLIP MODAL -->
+<div class="modal-back" id="modal-slip-back"><div class="modal" style="max-width:640px">
+  <button class="x" data-close="modal-slip-back">✕</button>
+  <div id="slip-body"></div>
+  <div class="row" style="margin-top:12px">
+    <button class="btn primary" id="btn-print-slip">🖨️ Print payslip</button>
+    <button class="btn" data-close="modal-slip-back">Close</button>
+  </div>
+  <p class="hint">Printing uses your browser's print dialog — save as PDF from there.</p>
+</div></div>
+
+<div class="print-area" id="print-area"></div>
+<div id="toast"></div>
+
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
