@@ -1,5 +1,7 @@
 # VQ HRM Lite
 
+Built by [VisionQuantech](https://visionquantech.com) — AI agents, apps & tools for small businesses.
+
 A simple, offline-first HRM for small teams. Single-page web app — **no backend, no accounts, no per-seat fees**. All data stays in your browser (localStorage).
 
 Modeled on BambooHR (one employee record as the system of record) with Gusto-style inline explanations on every form.
